@@ -79,6 +79,11 @@ the script; the installer is written to `installer\Output`. This script is untes
 | `src/QSysLauncher/DesignerLauncher.cs` | Starts Designer |
 | `tests/QSysLauncher.Tests` | Unit tests, including tests that drive the window |
 
+## Designer download links
+
+[docs/designer-downloads.md](docs/designer-downloads.md) is a backup of every Q-SYS Designer
+installer link on QSC's public download and archive pages. The files themselves are hosted by QSC.
+
 ## History
 
 This is a C# rewrite of the earlier Python and Tauri versions of
