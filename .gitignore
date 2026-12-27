@@ -2,9 +2,34 @@
 bin/
 obj/
 publish/
+artifacts/
+
+# Test results
 TestResults/
+*.trx
+*.coverage
+coverage*.xml
+
+# Installer output
 installer/Output/
 
-# Visual Studio
+# Visual Studio, Rider and VS Code
 .vs/
+.idea/
+.vscode/
 *.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+packages/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp

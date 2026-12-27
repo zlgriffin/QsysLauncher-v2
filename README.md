@@ -1,21 +1,37 @@
-# Q-SYS Launcher (C#)
+# Q-SYS Launcher v2
 
-A small Windows app that opens a Q-SYS design file (`.qsys`) in the matching installed
-version of Q-SYS Designer. It replaces the earlier Python and Tauri launchers.
+A small Windows launcher for QSC Q-SYS Designer. Open a `.qsys` design file and it picks
+the installed Designer version the design was saved with, or lets you choose another.
 
-It targets .NET Framework 4.8, which ships with Windows 10 and 11, so the built
-`QSysLauncher.exe` runs with nothing else installed.
+<p align="center">
+  <img src="docs/screenshot.png" alt="Q-SYS Launcher showing a design file and the installed Designer versions" width="430" />
+</p>
 
-## What it does
+> [!NOTE]
+> **Built with AI.** Most of the code in this repository was written by an AI assistant
+> (Claude, by Anthropic) working under the direction of the repository owner, who reviewed
+> and tried the result. It has automated tests and was checked against Q-SYS Designer 9.13
+> and 10.5 on one Windows 11 machine. It has not been tested on other machines or Designer
+> versions, and the installer script has not been built yet. Please read the code and try
+> it yourself before relying on it.
 
-- Lists every installed Q-SYS Designer, oldest first. Versions come from the Windows
-  installed-programs list, with the `Program Files\QSC` folders as a fallback.
-- Reads the Designer version a design was saved with from the file's header.
-- Selects the Designer whose major and minor version match the file (a 9.1 file matches
-  Designer 9.1, not 9.10 or 9.13).
-- Launches the chosen Designer with the file, then exits.
+## Features
+
+- **Finds your Designer versions** from the Windows installed-programs list, wherever
+  they were installed, with the `Program Files\QSC` folders as a fallback
+- **Matches the design file** by reading the Designer version from the file's header and
+  selecting the install with the same major and minor version (a 9.1 file matches
+  Designer 9.1, not 9.10 or 9.13)
+- **Keyboard friendly**: arrow keys to choose, Enter to launch, Escape to cancel
+- **Dark and light themes**: dark by default, with a toggle that remembers your choice
+- **High DPI support**
+- **Nothing else to install**: one small executable that runs on the .NET Framework 4.8
+  included with Windows 10 and 11
 
 ## Using it
+
+Run `QSysLauncher.exe`, or open a `.qsys` file with it. The version matching the design is
+already selected.
 
 | Action | Result |
 |---|---|
@@ -25,8 +41,10 @@ It targets .NET Framework 4.8, which ships with Windows 10 and 11, so the built
 | Escape, or the Cancel button | Closes without launching |
 | Sun / moon button (top right) | Switches between the dark and light themes |
 
-The window opens in the dark theme by default. Switching theme is remembered for next time
-(in the registry under `HKEY_CURRENT_USER\Software\QSysLauncher`).
+To have design files open in the launcher, right-click a `.qsys` file, choose
+**Open with > Choose another app**, pick `QSysLauncher.exe` and select **Always**.
+
+The theme choice is stored in the registry under `HKEY_CURRENT_USER\Software\QSysLauncher`.
 
 Command line: `QSysLauncher.exe [design.qsys]`, `--file <path>` or `--file=<path>`.
 
@@ -45,7 +63,7 @@ The app is written to `src\QSysLauncher\bin\Release\net48\QSysLauncher.exe`.
 
 `installer\QSysLauncher.iss` is an [Inno Setup 6](https://jrsoftware.org/isinfo.php) script
 that installs the app and registers it for `.qsys` files. Build the app first, then compile
-the script; the installer is written to `installer\Output`.
+the script; the installer is written to `installer\Output`. This script is untested.
 
 ## Layout
 
@@ -60,3 +78,16 @@ the script; the installer is written to `installer\Output`.
 | `src/QSysLauncher/CommandLine.cs` | Finds the design file in the arguments |
 | `src/QSysLauncher/DesignerLauncher.cs` | Starts Designer |
 | `tests/QSysLauncher.Tests` | Unit tests, including tests that drive the window |
+
+## History
+
+This is a C# rewrite of the earlier Python and Tauri versions of
+[QSC-QSYS-Launcher](https://github.com/zlgriffin/QSC-QSYS-Launcher).
+
+## License
+
+GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+---
+
+*QSC and Q-SYS are trademarks of QSC, LLC. This project is not affiliated with or endorsed by QSC.*
