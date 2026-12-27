@@ -29,6 +29,5 @@ To open design files with it, right-click a `.qsys` file, choose
 
 - The executable is not code-signed, so Windows SmartScreen may warn the first time you run it.
 - There is no installer in this release.
-- Most of the code was written by an AI assistant (Claude) under the direction of the
-  repository owner. It was checked against Q-SYS Designer 9.13 and 10.5 on one Windows 11
-  machine and has not been tested on other machines or Designer versions.
+- Most of the code was written by an AI assistant (Claude). It has automated tests but limited
+  real-world testing.

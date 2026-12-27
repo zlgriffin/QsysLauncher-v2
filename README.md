@@ -9,12 +9,10 @@ the installed Designer version the design was saved with, or lets you choose ano
 
 > [!NOTE]
 > **Built with AI.** Most of the code in this repository was written by an AI assistant
-> (Claude, by Anthropic) working under the direction of the repository owner, who reviewed
-> and tried the result. It has automated tests and was checked against Q-SYS Designer 9.13
-> and 10.5 on one Windows 11 machine. The download feature has only been
-> tried as far as QSC's sign-in page; signing in, downloading and installing are not yet tested. It has not been tested on other machines or Designer
-> versions, and the installer script has not been built yet. Please read the code and try
-> it yourself before relying on it.
+> (Claude, by Anthropic). It has automated tests but limited real-world testing: only a couple
+> of Q-SYS Designer versions were tried, the download feature has had little testing, and the
+> installer script has not been built. Please read the code and try it yourself before relying
+> on it.
 
 ## Features
 
@@ -79,6 +77,7 @@ Things to know:
 - The list of versions comes from [docs/designer-downloads.json](docs/designer-downloads.json)
   in this repository, which is refreshed from QSC's pages every week. This is not an official
   QSC feature and it can stop working if QSC changes its website.
+
 The theme choice is stored in the registry under `HKEY_CURRENT_USER\Software\QSysLauncher`.
 
 Command line: `QSysLauncher.exe [design.qsys]`, `--file <path>` or `--file=<path>`.
@@ -123,11 +122,6 @@ the script; the installer is written to `installer\Output`. This script is untes
 
 [docs/designer-downloads.md](docs/designer-downloads.md) is a backup of every Q-SYS Designer
 installer link on QSC's public download and archive pages. The files themselves are hosted by QSC.
-
-## History
-
-This is a C# rewrite of the earlier Python and Tauri versions of
-[QSC-QSYS-Launcher](https://github.com/zlgriffin/QSC-QSYS-Launcher).
 
 ## License
 
