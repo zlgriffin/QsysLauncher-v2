@@ -405,6 +405,25 @@ namespace QSysLauncher.Tests
         }
     }
 
+    public class DesignerInstallTests
+    {
+        [Theory]
+        [InlineData("Q-SYS Designer 9.13", "9.13.1", "Q-SYS Designer 9.13.1")]
+        [InlineData("Q-SYS Designer 10.5", "10.5.2", "Q-SYS Designer 10.5.2")]
+        [InlineData("Q-SYS Designer 9.1", "9.13.1", "Q-SYS Designer 9.1")]      // not the same version: left alone
+        [InlineData("Q-SYS Designer 9.13", "9.13", "Q-SYS Designer 9.13")]
+        [InlineData("Q-SYS Designer 9.13.1", "9.13.1", "Q-SYS Designer 9.13.1")]
+        [InlineData("Q-SYS Designer Beta", "9.13.1", "Q-SYS Designer Beta")]
+        [InlineData("Q-SYS Designer 9.13", null, "Q-SYS Designer 9.13")]
+        public void TheListShowsTheFullInstalledVersion(string name, string? version, string expected)
+        {
+            var install = new DesignerInstall(name, version == null ? null : Version.Parse(version), @"C:\x\Q-Sys Designer.exe");
+
+            Assert.Equal(expected, install.DisplayName);
+            Assert.Equal(expected, install.ToString());
+        }
+    }
+
     public class ThemeSettingsTests
     {
         [Theory]

@@ -1,11 +1,8 @@
-First release of the C# rewrite of the Q-SYS Launcher.
+## What's new
 
-## What it does
-
-- Lists the installed Q-SYS Designer versions, found from the Windows installed-programs list
-- Reads the Designer version from a `.qsys` design file and selects the matching install
-- Arrow keys, Enter and Escape work from the keyboard
-- Dark theme by default, with a light theme toggle that remembers your choice
+- The version list now shows the full installed version of each Q-SYS Designer, for
+  example "Q-SYS Designer 9.13.1" instead of "Q-SYS Designer 9.13". Installs found only
+  by their folder under `Program Files\QSC` still show the short version.
 
 ## Download and use
 

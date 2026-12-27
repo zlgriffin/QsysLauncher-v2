@@ -3,7 +3,7 @@
 ; All paths are relative to this file, so it works from any clone of the repository.
 
 #define MyAppName "Q-SYS Launcher"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.0.1"
 #define MyAppPublisher "LiskoLabs"
 #define MyAppExeName "QSysLauncher.exe"
 #define MyAppAssocName "Q-SYS Design File"
