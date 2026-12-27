@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 ships with Windows 10 and 11, so the app needs no runtime install -->
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>QSysLauncher</AssemblyName>
+    <RootNamespace>QSysLauncher</RootNamespace>
+    <Version>2.0.0</Version>
+    <Product>Q-SYS Launcher</Product>
+    <AssemblyTitle>Q-SYS Launcher</AssemblyTitle>
+    <Description>Opens Q-SYS design files in the matching installed version of Q-SYS Designer</Description>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Run as a 64-bit process on 64-bit Windows -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="logo.png" LogicalName="QSysLauncher.logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="QSysLauncher.Tests" />
+  </ItemGroup>
+
+</Project>
