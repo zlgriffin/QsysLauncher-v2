@@ -29,9 +29,14 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item src/QSysLauncher/bin/Release/net48/QSysLauncher.exe dist/
-          Compress-Archive -Path dist/QSysLauncher.exe, LICENSE, README.md -DestinationPath "dist/QSysLauncher-${{ github.ref_name }}.zip"
+          # The zip is the full app: the program plus the browser component its sign-in window
+          # needs. The program on its own also runs, and then downloads through the default browser.
+          $out = "src/QSysLauncher/bin/Release/net48"
+          New-Item -ItemType Directory -Force dist/app | Out-Null
+          Copy-Item "$out/QSysLauncher.exe", "$out/QSysLauncher.exe.config", "$out/Microsoft.Web.WebView2.Core.dll", "$out/Microsoft.Web.WebView2.WinForms.dll", LICENSE, README.md dist/app/
+          Copy-Item "$out/runtimes" dist/app/ -Recurse
+          Copy-Item "$out/QSysLauncher.exe" dist/
+          Compress-Archive -Path dist/app/* -DestinationPath "dist/QSysLauncher-${{ github.ref_name }}.zip"
 
       - name: Publish release
         shell: pwsh

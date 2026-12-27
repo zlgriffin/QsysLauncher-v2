@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>QSysLauncher</AssemblyName>
     <RootNamespace>QSysLauncher</RootNamespace>
-    <Version>2.0.1</Version>
+    <Version>2.1.0</Version>
     <Product>Q-SYS Launcher</Product>
     <AssemblyTitle>Q-SYS Launcher</AssemblyTitle>
     <Description>Opens Q-SYS design files in the matching installed version of Q-SYS Designer</Description>
@@ -23,10 +23,20 @@
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The sign-in and download window. Uses the WebView2 runtime that is part of Windows 11 -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="logo.png" LogicalName="QSysLauncher.logo.png" />
+    <!-- The list of QSC's installer links, used until a newer copy is read from the repository -->
+    <EmbeddedResource Include="..\..\docs\designer-downloads.json" Link="designer-downloads.json" LogicalName="QSysLauncher.designer-downloads.json" />
   </ItemGroup>
 
   <ItemGroup>

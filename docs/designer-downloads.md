@@ -4,9 +4,10 @@ A backup of every Q-SYS Designer installer link published on QSC's public downlo
 archive pages, collected on 2026-12-27 from <https://www.qsys.com/resources/software-and-firmware/q-sys-designer-software/>.
 
 The files are hosted by QSC, not in this repository, so a link stops working if QSC removes
-the file. Versions 1 to 3 (and most of version 4) are no longer offered by QSC. The same list
-is in [designer-downloads.json](designer-downloads.json). To refresh both files, run
-`tools/collect-designer-downloads.ps1`.
+the file, and QSC asks you to sign in before a download starts. Versions 1 to 3 (and most of
+version 4) are no longer offered by QSC. The same list is in
+[designer-downloads.json](designer-downloads.json), which the launcher reads. To refresh both
+files, run `tools/collect-designer-downloads.ps1`.
 
 77 installers.
 

@@ -1,0 +1,33 @@
+name: Update Designer download links
+
+# Re-reads QSC's download and archive pages once a week and commits the list of installer
+# links if it changed. The launcher reads docs/designer-downloads.json from this repository,
+# so new Designer versions show up in it without a new launcher release.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect links
+        shell: powershell
+        run: ./tools/collect-designer-downloads.ps1 -OutJson docs/designer-downloads.json -OutMarkdown docs/designer-downloads.md
+
+      - name: Commit if changed
+        shell: pwsh
+        run: |
+          git add docs/designer-downloads.json docs/designer-downloads.md
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { "No change."; exit 0 }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Q-SYS Designer download links"
+          git push

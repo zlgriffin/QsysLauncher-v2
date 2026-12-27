@@ -32,9 +32,16 @@ namespace QSysLauncher
         private readonly FluentButton _launch = new FluentButton { Kind = ButtonKind.Primary };
         private readonly FluentButton _cancel = new FluentButton { Kind = ButtonKind.Secondary };
         private readonly FluentButton _themeToggle = new FluentButton { Kind = ButtonKind.Subtle };
+        private readonly FluentButton _getVersions = new FluentButton { Kind = ButtonKind.Secondary };
         private readonly ToolTip _toolTip = new ToolTip();
 
         private AppTheme _theme;
+
+        // The Designer version the design file was saved with, once it has been read
+        private Version? _designVersion;
+
+        /// <summary>What the download window uses to reach QSC and run installers; tests replace it.</summary>
+        internal DownloadEnvironment DownloadEnvironment { get; set; } = new DownloadEnvironment();
 
         // Set once a launch has started, so a double-click or a held Enter key
         // cannot start Designer twice
@@ -211,6 +218,35 @@ namespace QSysLauncher
             };
             buttons.Controls.AddRange(new Control[] { _launch, _cancel });
 
+            _getVersions.Name = "getVersions";
+            _getVersions.Text = "Download\u2026";
+            _getVersions.Font = semibold;
+            _getVersions.Size = new Size(104, 32);
+            _getVersions.Margin = new Padding(0);
+            _getVersions.Anchor = AnchorStyles.Left;
+            _getVersions.TabIndex = 4;
+            _getVersions.Click += (sender, e) => ShowDownloads();
+            _toolTip.SetToolTip(_getVersions, "Download another Q-SYS Designer version from QSC");
+
+            // A fixed height, one button tall: an auto-sized panel nested here grows too tall
+            // on scaled displays
+            var footer = new TableLayoutPanel
+            {
+                ColumnCount = 2,
+                RowCount = 1,
+                Height = 32,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                Margin = new Padding(0),
+            };
+            footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            // Both sides sit centred in the row, so their buttons line up
+            buttons.Dock = DockStyle.None;
+            buttons.Anchor = AnchorStyles.Right;
+            footer.Controls.Add(_getVersions, 0, 0);
+            footer.Controls.Add(buttons, 1, 0);
+
             var root = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -232,7 +268,7 @@ namespace QSysLauncher
             root.Controls.Add(listArea, 0, 3);
             root.Controls.Add(_error, 0, 4);
             root.Controls.Add(_separator, 0, 5);
-            root.Controls.Add(buttons, 0, 6);
+            root.Controls.Add(footer, 0, 6);
             Controls.Add(root);
 
             // Enter launches the selected version and Escape closes, wherever the focus is.
@@ -282,6 +318,7 @@ namespace QSysLauncher
 
             _launch.Palette = p;
             _cancel.Palette = p;
+            _getVersions.Palette = p;
             _themeToggle.Palette = p;
 
             // The toggle shows the theme it switches to
@@ -317,11 +354,20 @@ namespace QSysLauncher
             _fileVersion.Height = _fileVersion.PreferredHeight;
             _fileCard.Height = _fileCard.Padding.Vertical + _fileName.Height + _fileVersion.Height;
 
+            LoadInstalls();
+        }
+
+        // Fills the list with the installed versions and matches the design file against them
+        private void LoadInstalls()
+        {
             IReadOnlyList<DesignerInstall> installs = _findInstalls();
+            _versions.MatchedItem = null;
+            _versions.Items.Clear();
             foreach (DesignerInstall install in installs) _versions.Items.Add(install);
 
             _versions.Visible = installs.Count > 0;
             _noVersionsCard.Visible = installs.Count == 0;
+            _error.Visible = false;
 
             if (_designFile == null)
             {
@@ -367,6 +413,7 @@ namespace QSysLauncher
                 return;
             }
 
+            _designVersion = fileVersion;
             if (fileVersion == null)
             {
                 _fileVersion.Text = "Version unknown";
@@ -419,6 +466,21 @@ namespace QSysLauncher
             }
 
             Close();
+        }
+
+        // Opens the download window, then looks again for installed versions
+        private void ShowDownloads()
+        {
+            var installs = new List<DesignerInstall>();
+            foreach (object item in _versions.Items) installs.Add((DesignerInstall)item);
+
+            using (var downloads = new DownloadForm(installs, _designVersion, _theme, DownloadEnvironment))
+            {
+                downloads.ShowDialog(this);
+            }
+
+            LoadInstalls();
+            if (_versions.Visible) _versions.Focus();
         }
 
         private void UpdateLaunchButton()
