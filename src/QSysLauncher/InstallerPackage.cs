@@ -84,8 +84,11 @@ namespace QSysLauncher
             }
         }
 
-        /// <summary>Unpacks a zip into a folder, replacing what was there. Entries may not escape the folder.</summary>
-        public static void Extract(string zipPath, string folder)
+        /// <summary>
+        /// Unpacks a zip into a folder, replacing what was there. Entries may not escape the
+        /// folder. <paramref name="progress"/> is told how far along it is, from 0 to 1.
+        /// </summary>
+        public static void Extract(string zipPath, string folder, Action<double>? progress = null)
         {
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
             Directory.CreateDirectory(folder);
@@ -93,6 +96,11 @@ namespace QSysLauncher
 
             using (ZipArchive zip = ZipFile.OpenRead(zipPath))
             {
+                long total = Math.Max(1, zip.Entries.Sum(e => e.Length));
+                long done = 0;
+                int lastReported = -1;
+                var buffer = new byte[1024 * 1024];
+
                 foreach (ZipArchiveEntry entry in zip.Entries)
                 {
                     string target = Path.GetFullPath(Path.Combine(root, entry.FullName));
@@ -108,17 +116,57 @@ namespace QSysLauncher
                     }
 
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    entry.ExtractToFile(target, true);
+                    using (Stream source = entry.Open())
+                    using (var destination = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None))
+                    {
+                        int read;
+                        while ((read = source.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            destination.Write(buffer, 0, read);
+                            done += read;
+
+                            // Report whole percents only, so a large file does not flood the window
+                            int percent = (int)(done * 100 / total);
+                            if (percent != lastReported)
+                            {
+                                lastReported = percent;
+                                progress?.Invoke(Math.Min(1.0, (double)done / total));
+                            }
+                        }
+                    }
+                    File.SetLastWriteTime(target, entry.LastWriteTime.DateTime);
                 }
             }
         }
 
-        /// <summary>The installer program in an unpacked folder, or null if there is not exactly one obvious choice.</summary>
+        /// <summary>The switch that makes QSC's installer run without showing its own windows.</summary>
+        public const string SilentArguments = "/s";
+
+        /// <summary>The launcher's own folder for files its sign-in window downloads.</summary>
+        public static string LauncherDownloadsFolder() =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "QSysLauncher", "Downloads");
+
+        /// <summary>A complete installer zip for a version that was downloaded earlier, if there is one.</summary>
+        public static string? FindExistingZip(string version) =>
+            FindZip(LauncherDownloadsFolder(), version) ?? FindZip(DownloadsFolder(), version);
+
+        /// <summary>
+        /// The Designer installer in an unpacked folder, or null if there is not exactly one
+        /// obvious choice. QSC's zip also holds installers for Administrator, UCI Viewer and
+        /// Control for MTR, which are not wanted here.
+        /// </summary>
         public static string? FindInstaller(string folder)
         {
             List<string> programs = Directory.GetFiles(folder, "*.exe", SearchOption.AllDirectories).ToList();
             if (programs.Count == 0) return null;
             if (programs.Count == 1) return programs[0];
+
+            List<string> designer = programs
+                .Where(p => Regex.IsMatch(Path.GetFileName(p), @"^Q-?SYS[ _]Designer[ _](Installer|Setup)", RegexOptions.IgnoreCase))
+                .ToList();
+            if (designer.Count == 1) return designer[0];
+            if (designer.Count > 1) return null;
 
             List<string> named = programs
                 .Where(p => Regex.IsMatch(Path.GetFileName(p), "install|setup", RegexOptions.IgnoreCase))
@@ -153,11 +201,12 @@ namespace QSysLauncher
         }
 
         /// <summary>Starts an installer. Windows asks for administrator approval itself.</summary>
-        public static Process? Start(string installerPath)
+        public static Process? Start(string installerPath, string arguments)
         {
             return Process.Start(new ProcessStartInfo
             {
                 FileName = installerPath,
+                Arguments = arguments,
                 WorkingDirectory = Path.GetDirectoryName(installerPath) ?? "",
                 UseShellExecute = true,
             });

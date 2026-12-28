@@ -238,7 +238,7 @@ namespace QSysLauncher
                 return;
             }
 
-            string folder = Path.Combine(Path.GetDirectoryName(ProfileFolder)!, "Downloads");
+            string folder = InstallerPackage.LauncherDownloadsFolder();
             Directory.CreateDirectory(folder);
             string target = Path.Combine(folder, name);
             try { if (File.Exists(target)) File.Delete(target); }

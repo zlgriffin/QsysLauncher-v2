@@ -178,6 +178,16 @@ namespace QSysLauncher.Tests
             File.WriteAllText(Path.Combine(unclear, "b.exe"), "");
             File.WriteAllText(Path.Combine(none, "readme.txt"), "");
 
+            // What QSC's zip really holds: four installers, of which only Designer is wanted
+            string qsc = Path.Combine(_folder, "qsc");
+            Directory.CreateDirectory(qsc);
+            foreach (string name in new[] { "Q-SYS Administrator Installer 9.13.3.exe", "Q-SYS Control For MTR Installer 9.13.3.exe",
+                                            "Q-SYS Designer Installer 9.13.3.exe", "Q-SYS UCI Viewer Installer 9.13.3.exe" })
+            {
+                File.WriteAllText(Path.Combine(qsc, name), "");
+            }
+            Assert.Equal(Path.Combine(qsc, "Q-SYS Designer Installer 9.13.3.exe"), InstallerPackage.FindInstaller(qsc));
+
             Assert.Equal(Path.Combine(one, "anything.exe"), InstallerPackage.FindInstaller(one));
             Assert.Equal(Path.Combine(named, "Q-SYS Designer Installer 10.5.2.exe"), InstallerPackage.FindInstaller(named));
             Assert.Null(InstallerPackage.FindInstaller(unclear));
@@ -269,6 +279,11 @@ namespace QSysLauncher.Tests
             public readonly FakeDownloader Downloader = new FakeDownloader();
             public readonly List<string> Opened = new List<string>();
             public readonly List<string> InstallersStarted = new List<string>();
+            public string? ExistingZip;
+            public IReadOnlyList<DesignerInstall> InstalledAfterwards = Installs;
+            public Func<Process?> InstallerProcess = () => null;
+            public bool StatusScreen => Form.ShowingStatusScreen;
+            public string Stage(int index) => Find<Label>("stage" + index).Text;
             public string? Signer = "QSC, LLC";
             public bool Closed;
 
@@ -297,7 +312,13 @@ namespace QSysLauncher.Tests
                         CreateDownloader = (owner, theme) => window.Downloader,
                         UnpackFolder = version => Path.Combine(_folder, "unpacked", version),
                         ValidSigner = path => window.Signer,
-                        StartInstaller = path => { window.InstallersStarted.Add(Path.GetFileName(path)); return null; },
+                        StartInstaller = (path, arguments) =>
+                        {
+                            window.InstallersStarted.Add(Path.GetFileName(path) + " " + arguments);
+                            return window.InstallerProcess();
+                        },
+                        FindExistingZip = version => window.ExistingZip,
+                        FindInstalls = () => window.InstalledAfterwards,
                         Open = target => window.Opened.Add(target),
                         Background = false,
                     };
@@ -368,16 +389,88 @@ namespace QSysLauncher.Tests
                 Assert.False(w.Download.Enabled);       // one download at a time
                 Assert.Equal("Cancel", w.CloseButton.Text);
 
+                // The list gives way to the status screen
+                Assert.True(w.StatusScreen);
+                Assert.False(w.List.Visible);
+                Assert.StartsWith("\u25CF", w.Stage(0));        // downloading now
+                Assert.StartsWith("\u25CB", w.Stage(2));        // install still to come
+
                 w.Downloader.Callbacks!.Progress(50, 200);
                 Assert.Contains("Downloading", w.Status);
+                Assert.Contains("25", w.Status);
 
                 w.Downloader.Callbacks!.Completed(zip);
 
-                Assert.Equal(new[] { "Q-SYS Designer Installer 10.5.1.exe" }, w.InstallersStarted);
+                // Run silently, and only the Designer installer
+                Assert.Equal(new[] { "Q-SYS Designer Installer 10.5.1.exe /s" }, w.InstallersStarted);
+                Assert.StartsWith("\u2713", w.Stage(0));
+                Assert.StartsWith("\u2713", w.Stage(1));
+                Assert.StartsWith("\u25CF", w.Stage(2));
+                Assert.Equal("Close", w.CloseButton.Text);     // an install under way is not cancelled
                 Assert.True(w.Form.InstallerStarted);
                 Assert.True(File.Exists(Path.Combine(_folder, "unpacked", "10.5.1", "readme.txt")));
-                Assert.Contains("QSC, LLC", w.Status);
                 Assert.Empty(w.Opened);
+            });
+        }
+
+        [Fact]
+        public void AnEarlierDownloadIsUsedInsteadOfDownloadingAgain()
+        {
+            string zip = MakeInstallerZip("Q-SYS Designer Installer 10.5.1.exe");
+            WithWindow(null, w =>
+            {
+                w.ExistingZip = zip;
+                w.List.SelectedIndex = 0;
+                w.Download.PerformClick();
+
+                Assert.Empty(w.Downloader.Started);
+                Assert.Equal(new[] { "Q-SYS Designer Installer 10.5.1.exe /s" }, w.InstallersStarted);
+            });
+        }
+
+        [Fact]
+        public void TheWindowClosesWhenTheInstallerFinishesAndTheVersionIsInstalled()
+        {
+            string zip = MakeInstallerZip("Q-SYS Designer Installer 10.5.1.exe");
+            WithWindow(null, w =>
+            {
+                // A stand-in installer: a real program that ends straight away
+                w.InstallerProcess = () => Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 0") { UseShellExecute = false, CreateNoWindow = true });
+                w.InstalledAfterwards = Installs.Concat(new[]
+                {
+                    new DesignerInstall("Q-SYS Designer 10.5", new Version(10, 5, 1), @"C:\QSC\10.5.1\Q-Sys Designer.exe"),
+                }).ToList();
+                w.List.SelectedIndex = 0;
+                w.Download.PerformClick();
+                w.Downloader.Callbacks!.Completed(zip);
+
+                for (int i = 0; i < 200 && !w.Closed; i++) { Application.DoEvents(); Thread.Sleep(25); }
+
+                Assert.True(w.Closed);
+                Assert.Equal(DialogResult.OK, w.Form.DialogResult);
+                Assert.False(Directory.Exists(Path.Combine(_folder, "unpacked", "10.5.1")));    // tidied up
+                Assert.True(File.Exists(zip));      // not the launcher's own download, so left alone
+            });
+        }
+
+        [Fact]
+        public void AnInstallerThatFailsIsReportedAndTheListComesBack()
+        {
+            string zip = MakeInstallerZip("Q-SYS Designer Installer 10.5.1.exe");
+            WithWindow(null, w =>
+            {
+                w.InstallerProcess = () => Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 3") { UseShellExecute = false, CreateNoWindow = true });
+                w.List.SelectedIndex = 0;
+                w.Download.PerformClick();
+                w.Downloader.Callbacks!.Completed(zip);
+
+                for (int i = 0; i < 200 && w.StatusScreen; i++) { Application.DoEvents(); Thread.Sleep(25); }
+
+                Assert.False(w.Closed);
+                Assert.False(w.StatusScreen);
+                Assert.True(w.List.Visible);
+                Assert.Contains("code 3", w.Status);
+                Assert.True(Directory.Exists(Path.Combine(_folder, "unpacked", "10.5.1")));     // kept for a manual run
             });
         }
 
@@ -448,6 +541,8 @@ namespace QSysLauncher.Tests
                 Assert.Equal(1, w.Downloader.Cancelled);
                 Assert.False(w.Closed);
                 Assert.True(w.Download.Enabled);
+                Assert.False(w.StatusScreen);           // back to the list
+                Assert.True(w.List.Visible);
 
                 // A late report from the cancelled download is ignored
                 w.Downloader.Callbacks!.Completed(MakeInstallerZip("setup.exe"));

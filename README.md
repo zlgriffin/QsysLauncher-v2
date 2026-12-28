@@ -11,7 +11,7 @@ the installed Designer version the design was saved with, or lets you choose ano
 > **Built with AI.** Most of the code in this repository was written by an AI assistant
 > (Claude, by Anthropic). It has automated tests but limited real-world testing: only a couple
 > of Q-SYS Designer versions were tried, the download feature has had little testing, and the
-> installer script has not been built. Please read the code and try it yourself before relying
+> installer is new. Please read the code and try it yourself before relying
 > on it.
 
 ## Features
@@ -29,9 +29,29 @@ the installed Designer version the design was saved with, or lets you choose ano
 - **Nothing else to install**: a small program that runs on the .NET Framework 4.8 included
   with Windows 10 and 11
 
+## Installing, updating and removing
+
+Download **`QSysLauncher-Setup-<version>.exe`** from the
+[latest release](https://github.com/zlgriffin/QsysLauncher-v2/releases/latest) and run it.
+
+- **Install:** it installs for your Windows account only, so it does not ask for an
+  administrator. With **Open .qsys design files with Q-SYS Launcher** ticked (the default),
+  double-clicking a design file opens the launcher. Windows may ask once which app to use;
+  choose Q-SYS Launcher and **Always**.
+- **Update:** download and run the newer setup. It replaces the installed copy and keeps your
+  settings and QSC sign-in.
+- **Remove:** **Settings > Apps > Installed apps > Q-SYS Launcher > Uninstall**. This also
+  removes the saved QSC sign-in and any downloads the launcher kept, and `.qsys` files go back
+  to opening in Q-SYS Designer.
+
+The setup is not code-signed, so Windows SmartScreen may warn the first time you run it.
+
+If you would rather not install anything, the release also has a zip: unzip it anywhere and
+run `QSysLauncher.exe`.
+
 ## Using it
 
-Run `QSysLauncher.exe`, or open a `.qsys` file with it. The version matching the design is
+Run Q-SYS Launcher from the Start menu, or open a `.qsys` file with it. The version matching the design is
 already selected.
 
 | Action | Result |
@@ -42,8 +62,9 @@ already selected.
 | Escape, or the Cancel button | Closes without launching |
 | Sun / moon button (top right) | Switches between the dark and light themes |
 
-To have design files open in the launcher, right-click a `.qsys` file, choose
-**Open with > Choose another app**, pick `QSysLauncher.exe` and select **Always**.
+If you use the zip instead of the setup, right-click a `.qsys` file, choose
+**Open with > Choose another app**, pick `QSysLauncher.exe` and select **Always** to have
+design files open in the launcher.
 
 ## Downloading other Designer versions
 
@@ -54,10 +75,17 @@ already selected.
 1. Choose a version and select **Download**.
 2. A window shows QSC's own sign-in page. Sign in with your QSC account. The launcher never
    sees your password; QSC's page does the download and the launcher receives the file.
-3. The launcher unpacks the download and starts QSC's installer, which Windows asks you to
-   approve. It only starts an installer that carries a valid QSC signature; anything else is
-   left in its folder for you to look at.
-4. When the installer finishes, the new version appears in the list.
+3. The list gives way to a status screen showing the three steps (download, unpack, install)
+   and the progress of the current one.
+4. The launcher unpacks the download and runs QSC's Designer installer silently, after Windows
+   asks you to approve it. It only runs an installer that carries a valid QSC signature;
+   anything else is left in its folder for you to look at. The other installers in QSC's zip
+   (Administrator, UCI Viewer, Control for MTR) are not run.
+5. When the installer finishes, the window closes and the new version appears in the list.
+
+If the installer zip for a version is already in your Downloads folder, the launcher uses it
+instead of downloading again. Installing a newer release of a version you already have (for
+example 9.13.3 over 9.13.1) replaces it, as QSC's installer always does.
 
 Things to know:
 
@@ -96,8 +124,12 @@ The app is written to `src\QSysLauncher\bin\Release\net48\QSysLauncher.exe`.
 ## Installer
 
 `installer\QSysLauncher.iss` is an [Inno Setup 6](https://jrsoftware.org/isinfo.php) script
-that installs the app and registers it for `.qsys` files. Build the app first, then compile
-the script; the installer is written to `installer\Output`. This script is untested.
+that installs the app for the current user and registers it for `.qsys` files. Build the app
+first, then compile the script with `iscc installer\QSysLauncher.iss`; the setup is written
+to `installer\Output`. The release workflow does this for every release. Run from the
+Actions tab instead of by a tag, it publishes nothing and keeps the setup as a build artifact.
+
+Every setup has the same `AppId`, which is how a newer one updates an installed copy.
 
 ## Layout
 

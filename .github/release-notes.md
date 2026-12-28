@@ -1,33 +1,34 @@
 ## What's new
 
-- **Download other Designer versions from the launcher.** The new **Download…** button lists
-  the Q-SYS Designer versions on QSC's download and archive pages that you do not have
-  installed. Choose one, sign in to QSC in the window that opens, and the launcher downloads
-  the installer, unpacks it and starts it.
-- The sign-in window shows QSC's own sign-in page; the launcher never sees your password. It
-  can save your sign-in for next time. To use a password manager extension, choose
-  **Use my browser** instead and the download goes through your own browser.
-- Only an installer with a valid QSC signature is started automatically.
-- The repository now keeps a list of QSC's installer links, refreshed weekly, in
-  `docs/designer-downloads.md`.
-
-The download feature is new and unofficial. It depends on QSC's website and may stop working
-if that changes. It has had limited testing; please report problems.
+- **An installer.** `QSysLauncher-Setup-2.2.0.exe` installs the launcher for your Windows
+  account (no administrator prompt), adds it to the Start menu and makes `.qsys` design files
+  open with it. Run a newer setup to update; remove it from
+  **Settings > Apps > Installed apps**.
+- **Downloaded Designer versions now install on their own.** The launcher picks the Designer
+  installer out of QSC's download and runs it silently, after Windows asks you to approve it.
+- **A status screen while it works.** Once you choose a version, the list gives way to a
+  screen showing the three steps (download, unpack, install) and the progress of the current
+  one.
+- A Designer zip that is already in your Downloads folder is used instead of downloading it
+  again.
+- After a successful install the launcher tidies up its own download and unpacked files.
 
 ## Download and use
 
-Download **`QSysLauncher-<version>.zip`**, unzip it anywhere and run `QSysLauncher.exe`. Keep
-the files together: the sign-in window needs the ones that come with it.
+Download **`QSysLauncher-Setup-2.2.0.exe`** and run it. Windows may ask once which app should
+open `.qsys` files; choose Q-SYS Launcher and **Always**.
 
-`QSysLauncher.exe` on its own also works for launching Designer. Without the other files,
-downloads go through your default browser instead of the sign-in window.
-
-To open design files with it, right-click a `.qsys` file, choose
-**Open with > Choose another app**, pick `QSysLauncher.exe` and select **Always**.
+Prefer not to install? Download **`QSysLauncher-v2.2.0.zip`**, unzip it anywhere and run
+`QSysLauncher.exe`. Keep the files together: the sign-in window needs the ones that come with
+it. `QSysLauncher.exe` on its own also works for launching Designer; without the other files,
+downloads go through your default browser.
 
 ## Good to know
 
-- The executable is not code-signed, so Windows SmartScreen may warn the first time you run it.
-- There is no installer in this release.
+- Nothing here is code-signed, so Windows SmartScreen may warn the first time you run it.
+- Installing a newer release of a Designer version you already have (for example 9.13.3 over
+  9.13.1) replaces it, as QSC's installer always does.
+- The download feature is unofficial. It depends on QSC's website and may stop working if
+  that changes.
 - Most of the code was written by an AI assistant (Claude). It has automated tests but limited
-  real-world testing.
+  real-world testing; the installer and the silent install are new. Please report problems.
